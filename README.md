@@ -1,144 +1,122 @@
 # Kairo AI – Personal AI Assistant
 
-Kairo AI is a personal AI chatbot powered by **Google Gemma 3 1B** and **Ollama**. Built with HTML, CSS, JavaScript, Node.js, and Express, it provides a clean and modern conversational interface with locally hosted AI inference.
+**Your intelligence, your space.**
 
-The goal is to create a private, lightweight, and offline-first AI assistant that runs directly on your local machine without depending on cloud-based AI APIs.
+Kairo AI is a personal AI chatbot powered by Google's **Gemma 3 1B** model and **Ollama**. Built with HTML, CSS, JavaScript, Node.js, and Express, it provides a clean chat interface with locally hosted AI inference.
 
-## Features
+Unlike cloud-dependent AI applications, Kairo AI runs directly on your computer. Clone the repository, install the required dependencies, download the AI model, and start chatting with your own locally running AI assistant.
 
-- **Local AI Inference:** Run Google Gemma 3 1B locally using Ollama.
-- **Privacy-Focused:** Process conversations on your own machine.
-- **Offline Capable:** Chat without an internet connection after installation and model download.
-- **Modern Interface:** Minimal and professional chatbot UI.
-- **Real-Time Interaction:** Send prompts and receive AI-generated responses.
-- **Custom Backend:** Node.js and Express handle communication between the frontend and Ollama.
+No external AI API key or paid AI subscription is required.
 
-## Tech Stack
+---
+
+## ✨ Features
+
+- **Local AI Inference:** Run Google's Gemma 3 1B model using Ollama.
+- **Privacy-Focused:** Conversations are processed through your local Ollama instance.
+- **No API Key Required:** No external AI API subscription is needed.
+- **Conversation History:** Supports passing recent conversation context to the model.
+- **Clean Chat Interface:** Simple and user-friendly chatbot experience.
+- **Self-Hosted:** Run the complete application on your own computer.
+- **Offline Support:** Use Kairo AI offline after downloading the model and installing all required dependencies.
+
+## 🛠️ Tech Stack
 
 | Technology | Purpose |
 |---|---|
 | HTML5 | Application structure |
-| CSS3 | UI styling and design |
-| JavaScript | Frontend interactions |
+| CSS3 | Styling and layout |
+| JavaScript | Frontend functionality |
 | Node.js | Backend runtime |
 | Express.js | Backend API |
-| Ollama | Local LLM runtime |
-| Gemma 3 1B | AI language model |
+| Ollama | Local AI model runtime |
+| Gemma 3 1B | Language model |
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 gemma-chatbot/
+│
 ├── index.html
 ├── style.css
 ├── script.js
-├── favicon.png
+│
 ├── server.js
 ├── package.json
 ├── package-lock.json
+│
 └── README.md
 ```
 
-The frontend is kept at the repository root so GitHub Pages can serve `index.html`
-directly. Express continues to serve the same frontend files from the project
-root when the local application is run with Node.js.
+## 🚀 Getting Started
 
-## Separately Hosted Backend Configuration
-
-GitHub Pages must not be used as the backend host. Deploy `server.js` and its
-`package.json` dependencies to a Node.js host such as Render or Railway.
-Configure the public backend URL in `index.html`:
-
-```html
-<meta name="kairo-api-base-url" content="https://your-backend.example.com">
-```
-
-Do not include `/chat` in the configured base URL. The frontend adds `/chat`
-automatically.
-
-For a temporary browser-local override without editing files, open the deployed
-site console and run:
-
-```js
-localStorage.setItem("kairo-api-base-url", "https://your-backend.example.com");
-location.reload();
-```
-
-The backend supports these environment variables:
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `PORT` | `3000` | Express listening port |
-| `OLLAMA_URL` | `http://localhost:11434` | Ollama server URL |
-| `OLLAMA_MODEL` | `gemma3:1b` | Ollama model |
-| `CORS_ORIGIN` | `*` | Allowed frontend origin; set to the exact GitHub Pages origin in production |
-
-## GitHub Pages Deployment
-
-The static frontend can be deployed with GitHub Pages by selecting the repository
-or project branch and `/ (root)` as the Pages source.
-
-GitHub Pages only hosts static files. It cannot run `server.js`, Node.js,
-Express, or Ollama, and it cannot process requests to `/chat`. For the full
-chat experience, run the Node.js server locally as described below and keep
-Ollama running with the Gemma 3 1B model installed.
-
-## Getting Started
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/)
-- [Ollama](https://ollama.com/)
-- Git
+Follow these steps to run Kairo AI on your computer.
 
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd gemma-chatbot
+git clone https://github.com/vidhan-tr/Kairo-AI-Personal-AI-Assistant.git
 ```
 
-### 2. Install Dependencies
+### 2. Navigate to the Project Directory
+
+```bash
+cd Kairo-AI-Personal-AI-Assistant
+```
+
+### 3. Install Dependencies
+
+Make sure Node.js is installed, then run:
 
 ```bash
 npm install
 ```
 
-### 3. Download the Gemma Model
+### 4. Install Ollama
+
+Download and install Ollama from its official website:
+
+https://ollama.com/download
+
+### 5. Download Gemma 3 1B
+
+Open your terminal and execute:
 
 ```bash
 ollama pull gemma3:1b
 ```
 
-### 4. Start Ollama
+This downloads the model to your computer. You only need to download it once.
 
-Make sure Ollama is running on your machine.
+### 6. Start Kairo AI
 
-You can test the model using:
-
-```bash
-ollama run gemma3:1b
-```
-
-### 5. Start the Application
-
-Open another terminal in your project directory:
+Run the Express server:
 
 ```bash
 node server.js
 ```
 
-### 6. Open the Chatbot
+You should see:
 
-Visit:
+```text
+Server running at http://localhost:3000
+```
+
+### 7. Open the Application
+
+Open your browser and visit:
 
 ```text
 http://localhost:3000
 ```
 
-Your personal AI assistant is now ready!
+Start chatting with Kairo AI!
 
-## How It Works
+---
+
+## 🧠 How It Works
+
+Kairo AI uses a local architecture where the frontend communicates with an Express backend, which forwards messages to Ollama.
 
 ```text
 User
@@ -150,51 +128,60 @@ Frontend (HTML, CSS, JavaScript)
 Node.js + Express Backend
   |
   v
-Ollama Local API
+Ollama API
   |
   v
-Google Gemma 3 1B
+Gemma 3 1B Model
   |
   v
-AI Generated Response
+AI Response
 ```
 
-The frontend sends user messages to the Express backend. The backend communicates with Ollama's local API, which executes Gemma and generates a response. The response is then returned to the frontend and displayed in the chat interface.
+The AI model runs locally on your computer, and the backend communicates with Ollama through its local API.
 
-## Privacy & Offline Usage
+## 💻 System Requirements
 
-Kairo AI is designed for local execution.
+- Windows, macOS, or Linux
+- Node.js 18 or later
+- Ollama installed
+- Sufficient RAM and processing capacity for Gemma 3 1B
+- Internet connection for initial installation and model download
 
-- Conversations are processed by the locally running model.
+## 🔒 Privacy
+
+Kairo AI processes conversations through your locally running Express server and Ollama instance.
+
 - No external AI API key is required.
-- Internet access is required initially to download Ollama, dependencies, and the Gemma model.
-- Once installed, basic chatbot functionality can work offline.
+- Your prompts are sent to your local AI runtime.
+- Your conversations are not automatically sent to a cloud AI provider.
 
-Note: Third-party online assets or integrations, if added, may still require internet access.
+The application can operate offline after the model, dependencies, and required assets have been downloaded. External services, if added in future versions, may require an internet connection.
 
-## Future Improvements
+## 🌐 Deployment
 
-- [ ] Conversation memory
-- [ ] Chat history and local storage
-- [ ] Streaming AI responses
-- [ ] Markdown rendering
-- [ ] Code syntax highlighting
-- [ ] Copy AI responses
-- [ ] Light and dark themes
-- [ ] Document upload and AI-powered PDF analysis
-- [ ] Voice input and output
-- [ ] Responsive mobile interface
+The GitHub repository contains the source code for Kairo AI.
 
-## Contributing
+- **GitHub Pages:** Can host the static frontend, but cannot execute the Express backend or Ollama.
+- **Local Deployment:** Recommended way to run the complete application.
+- **Cloud Deployment:** Requires a separately hosted backend and a server capable of running Ollama and Gemma.
 
-Contributions, suggestions, and improvements are welcome. Feel free to fork this repository and submit a pull request.
+For the simplest experience, clone the repository and run Kairo AI locally.
 
-## License
+## 🔮 Future Improvements
 
-This project is currently developed for learning and experimentation. A formal open-source license can be added separately.
+- Streaming AI responses
+- Improved conversation management
+- Markdown response rendering
+- Chat export functionality
+- Support for additional local AI models
+- Improved user interface and experience
+
+## 👨‍💻 Author
+
+**Vidhan Tripathi**
+
+GitHub: [@vidhan-tr](https://github.com/vidhan-tr)
 
 ---
 
-**Kairo AI — Your intelligence, your space.**
-
-*Powered by Google Gemma 3 1B + Ollama.*
+**Kairo AI – Your intelligence, your space.**
