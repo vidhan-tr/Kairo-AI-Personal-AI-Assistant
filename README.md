@@ -29,17 +29,29 @@ The goal is to create a private, lightweight, and offline-first AI assistant tha
 
 ```text
 gemma-chatbot/
-│
-├── public/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-│
+├── index.html
+├── style.css
+├── script.js
+├── favicon.png
 ├── server.js
 ├── package.json
 ├── package-lock.json
 └── README.md
 ```
+
+The frontend is kept at the repository root so GitHub Pages can serve `index.html`
+directly. Express continues to serve the same frontend files from the project
+root when the local application is run with Node.js.
+
+## GitHub Pages Deployment
+
+The static frontend can be deployed with GitHub Pages by selecting the repository
+or project branch and `/ (root)` as the Pages source.
+
+GitHub Pages only hosts static files. It cannot run `server.js`, Node.js,
+Express, or Ollama, and it cannot process requests to `/chat`. For the full
+chat experience, run the Node.js server locally as described below and keep
+Ollama running with the Gemma 3 1B model installed.
 
 ## Getting Started
 

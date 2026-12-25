@@ -1,14 +1,12 @@
 
 const express = require("express");
-const path = require("path");
-
 const app = express();
 const PORT = 3000;
 
 // Middleware
 app.use(express.json());
 
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(__dirname));
 
 // Chat API
 app.post("/chat", async (req, res) => {
