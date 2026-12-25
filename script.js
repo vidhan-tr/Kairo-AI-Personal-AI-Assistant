@@ -1,5 +1,44 @@
 const STORAGE_KEY = "gemma-personal-conversations-v1";
 const THEME_KEY = "gemma-personal-theme";
+const API_BASE_URL_KEY = "kairo-api-base-url";
+
+function getApiBaseUrl() {
+    const metaElement = document.querySelector('meta[name="kairo-api-base-url"]');
+    const configuredMetaUrl = metaElement?.content.trim();
+    const localOverride = localStorage.getItem(API_BASE_URL_KEY)?.trim();
+    const globalOverride = typeof window.KAIRO_API_BASE_URL === "string"
+        ? window.KAIRO_API_BASE_URL.trim()
+        : "";
+    const configuredUrl =
+        globalOverride ||
+        (configuredMetaUrl && !configuredMetaUrl.includes("YOUR_BACKEND_URL")
+            ? configuredMetaUrl
+            : "") ||
+        localOverride ||
+        "";
+
+    if (configuredUrl) {
+        try {
+            const url = new URL(configuredUrl, window.location.href);
+            if (url.protocol !== "http:" && url.protocol !== "https:") {
+                throw new Error("Invalid protocol");
+            }
+            return url.href.replace(/\/+$/, "");
+        } catch {
+            throw new Error("The configured backend URL is invalid. Set the Kairo API base URL to the public Express backend URL.");
+        }
+    }
+
+    const isLocalhost = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
+    if (isLocalhost) return "";
+
+    throw new Error("The backend URL is not configured. Set Kairo's API base URL to your separately hosted Express backend.");
+}
+
+function getChatUrl() {
+    const baseUrl = getApiBaseUrl();
+    return baseUrl ? `${baseUrl}/chat` : "/chat";
+}
 
 const elements = {
     appShell: document.getElementById("appShell"),
@@ -368,7 +407,14 @@ async function sendMessage() {
     elements.chatScroll.scrollTop = elements.chatScroll.scrollHeight;
 
     try {
-        const response = await fetch("/chat", {
+        let chatUrl;
+        try {
+            chatUrl = getChatUrl();
+        } catch (error) {
+            throw error;
+        }
+
+        const response = await fetch(chatUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -376,8 +422,34 @@ async function sendMessage() {
                 history: conversation.messages.slice(-21, -1)
             })
         });
-        const data = await response.json();
+
+        const contentType = response.headers.get("content-type") || "";
+        let data;
+        if (!contentType.toLowerCase().includes("application/json")) {
+            const responseText = await response.text();
+            const looksLikeHtml =
+                contentType.toLowerCase().includes("text/html") ||
+                /^\s*<!doctype html/i.test(responseText) ||
+                /<html[\s>]/i.test(responseText);
+
+            if (looksLikeHtml) {
+                throw new Error(
+                    "The backend URL or deployment configuration is incorrect: the server returned HTML instead of JSON. Verify that the configured URL points to the Express backend and that /chat is available."
+                );
+            }
+            throw new Error(`The backend returned a non-JSON response (${response.status}). Check the backend URL and deployment configuration.`);
+        }
+
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error("The backend returned invalid JSON. Verify the Express /chat response and deployment configuration.");
+        }
+
         if (!response.ok) throw new Error(data.error || "Request failed.");
+        if (!data || typeof data.reply !== "string" || !data.reply.trim()) {
+            throw new Error("The backend returned an invalid response because the JSON did not contain a reply.");
+        }
 
         conversation.messages.push({ role: "assistant", content: data.reply });
         conversation.updatedAt = Date.now();

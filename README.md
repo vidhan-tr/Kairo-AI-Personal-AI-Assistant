@@ -43,6 +43,36 @@ The frontend is kept at the repository root so GitHub Pages can serve `index.htm
 directly. Express continues to serve the same frontend files from the project
 root when the local application is run with Node.js.
 
+## Separately Hosted Backend Configuration
+
+GitHub Pages must not be used as the backend host. Deploy `server.js` and its
+`package.json` dependencies to a Node.js host such as Render or Railway.
+Configure the public backend URL in `index.html`:
+
+```html
+<meta name="kairo-api-base-url" content="https://your-backend.example.com">
+```
+
+Do not include `/chat` in the configured base URL. The frontend adds `/chat`
+automatically.
+
+For a temporary browser-local override without editing files, open the deployed
+site console and run:
+
+```js
+localStorage.setItem("kairo-api-base-url", "https://your-backend.example.com");
+location.reload();
+```
+
+The backend supports these environment variables:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PORT` | `3000` | Express listening port |
+| `OLLAMA_URL` | `http://localhost:11434` | Ollama server URL |
+| `OLLAMA_MODEL` | `gemma3:1b` | Ollama model |
+| `CORS_ORIGIN` | `*` | Allowed frontend origin; set to the exact GitHub Pages origin in production |
+
 ## GitHub Pages Deployment
 
 The static frontend can be deployed with GitHub Pages by selecting the repository
